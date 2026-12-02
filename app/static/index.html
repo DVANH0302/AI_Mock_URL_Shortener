@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Demo UI for the URL shortener: one page, two screens (login / links). Logic in app.js, styles in style.css. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Shortener</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="card">
+  <h1>URL Shortener</h1>
+  <p id="msg" class="msg" role="alert" hidden></p>
+
+  <!-- Logged-out screen: R1 register, R2 login -->
+  <section id="auth-screen">
+    <form id="auth-form">
+      <label>Email <input id="email" type="email" required autocomplete="username"></label>
+      <label>Password <input id="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <div class="row">
+        <button type="submit" id="login-btn">Log in</button>
+        <button type="button" id="register-btn" class="secondary">Register</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Logged-in screen: R3 shorten, R4-R7 links table -->
+  <section id="app-screen" hidden>
+    <header class="row between">
+      <span>Signed in as <strong id="who"></strong></span>
+      <button id="logout-btn" class="secondary">Log out</button>
+    </header>
+
+    <h2>Shorten</h2>
+    <form id="shorten-form" class="row">
+      <input id="long-url" type="text" placeholder="https://example.com/long/path" required>
+      <button type="submit">Shorten</button>
+    </form>
+    <div id="result" hidden>
+      <a id="result-link" href="#" target="_blank" rel="noopener"></a>
+      <button id="result-copy" class="secondary">Copy</button>
+      <button id="result-open" class="secondary">Open</button>
+    </div>
+
+    <h2>My links</h2>
+    <table>
+      <thead><tr><th>Short URL</th><th>Long URL</th><th>Created</th><th>Actions</th></tr></thead>
+      <tbody id="links-body"></tbody>
+    </table>
+    <p id="empty" class="muted" hidden>No links yet.</p>
+
+    <details>
+      <summary>Demo tips</summary>
+      <p>Try an invalid URL like <code>ftp://x</code> &middot; Click Shorten many times to hit the rate limit &middot; Delete a link, then open it to see the 404.</p>
+    </details>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

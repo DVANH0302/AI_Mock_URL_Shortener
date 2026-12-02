@@ -1,0 +1,22 @@
+"""Tests for the demo web UI: page + static assets are served, redirects unaffected."""
+from tests.conftest import signup
+
+
+def test_ui_index_served(client):
+    """GET / returns the HTML page containing a form."""
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "<form" in r.text
+
+
+def test_ui_static_js_served(client):
+    """GET /static/app.js returns the script."""
+    assert client.get("/static/app.js").status_code == 200
+
+
+def test_redirect_still_works_with_ui(client):
+    """The static mount does not shadow the /{code} redirect."""
+    h = signup(client)
+    code = client.post("/urls", json={"long_url": "https://example.com/x"}, headers=h).json()["code"]
+    assert client.get(f"/{code}").status_code == 302

@@ -36,7 +36,11 @@ With the server running:
 python scripts/smoke.py [base_url]
 ```
 
-It registers a user, creates a link, follows the redirect, updates it, then deletes it. It prints `PASS <step>` per step and exits non-zero on the first failure.
+It registers a user, creates a link, checks the 302 and its `Location` header (without following it), updates it, then deletes it. It prints `PASS <step>` per step and exits non-zero on the first failure.
+
+## Web UI
+
+Start the server (see Run), then open `http://localhost:8000/`. The page lets you register, log in, shorten, open, edit and delete links, and shows API errors and rate-limit (429) messages.
 
 ## Environment variables
 
