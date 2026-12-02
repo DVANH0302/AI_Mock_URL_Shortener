@@ -26,7 +26,7 @@ def clock():
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(jwt_secret="test-secret", db_path=str(tmp_path / "test.db"))
+    return Settings(jwt_secret="test-secret-0123456789-0123456789-xyz", db_path=str(tmp_path / "test.db"))
 
 
 @pytest.fixture

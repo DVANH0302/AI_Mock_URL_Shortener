@@ -5,6 +5,7 @@ from collections.abc import Callable
 from fastapi import FastAPI
 
 from app.config import Settings, load_settings
+from app import auth
 from app.db import init_db
 from app.errors import install_error_handlers
 
@@ -16,5 +17,6 @@ def create_app(settings: Settings | None = None, clock: Callable[[], float] = ti
     app.state.clock = clock  # injectable so tests can control time (JWT expiry, rate windows)
     init_db(settings.db_path)
     install_error_handlers(app)
-    # Routers (auth, links, redirect) are included here by later tasks.
+    app.include_router(auth.router)
+    # Routers (links, redirect) are included here by later tasks.
     return app
