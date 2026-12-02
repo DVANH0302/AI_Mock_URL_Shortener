@@ -1,0 +1,38 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.factory import create_app
+
+
+class FakeClock:
+    def __init__(self, start: float = 1_000_000.0):
+        self.now = start
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+@pytest.fixture
+def clock():
+    return FakeClock()
+
+
+@pytest.fixture
+def settings(tmp_path):
+    return Settings(jwt_secret="test-secret", db_path=str(tmp_path / "test.db"))
+
+
+@pytest.fixture
+def client(settings, clock):
+    with TestClient(create_app(settings, clock=clock), follow_redirects=False) as c:
+        yield c
+
+
+def signup(client, email="a@x.com", password="password1") -> dict[str, str]:
+    client.post("/auth/register", json={"email": email, "password": password})
+    r = client.post("/auth/login", json={"email": email, "password": password})
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}

@@ -1,0 +1,19 @@
+import time
+from collections.abc import Callable
+
+from fastapi import FastAPI
+
+from app.config import Settings, load_settings
+from app.db import init_db
+from app.errors import install_error_handlers
+
+
+def create_app(settings: Settings | None = None, clock: Callable[[], float] = time.time) -> FastAPI:
+    settings = settings or load_settings()
+    app = FastAPI(title="URL Shortener")
+    app.state.settings = settings
+    app.state.clock = clock
+    init_db(settings.db_path)
+    install_error_handlers(app)
+    # Routers (auth, links, redirect) are included here by later tasks.
+    return app
