@@ -9,6 +9,9 @@ import jwt
 from app.config import Settings
 from app.errors import ApiError
 
+# Fixed in code, not Settings/env: a production knob could be misconfigured to weak hashing. Tests patch it.
+BCRYPT_ROUNDS = 12
+
 
 def _prehash(password: str) -> bytes:
     # spec §2: bcrypt; SHA-256 pre-hash so >72-byte passwords work (Review Focus 1)
@@ -16,7 +19,7 @@ def _prehash(password: str) -> bytes:
 
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(_prehash(password), bcrypt.gensalt()).decode()
+    return bcrypt.hashpw(_prehash(password), bcrypt.gensalt(rounds=BCRYPT_ROUNDS)).decode()
 
 
 def verify_password(password: str, hashed: str) -> bool:

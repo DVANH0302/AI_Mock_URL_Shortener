@@ -19,6 +19,12 @@ class FakeClock:
         self.now += seconds
 
 
+@pytest.fixture(autouse=True)
+def fast_bcrypt(monkeypatch):
+    # test-only: cost 4 is bcrypt's minimum, keeps the suite fast; production stays at 12
+    monkeypatch.setattr("app.security.BCRYPT_ROUNDS", 4)
+
+
 @pytest.fixture
 def clock():
     return FakeClock()
