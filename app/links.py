@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-from app.auth import get_current_user
+from app.ratelimit import limit_by_ip, limit_by_user
 from app.codes import generate_code, is_valid_code
 from app.db import get_db
 from app.errors import ApiError
@@ -52,7 +52,7 @@ def to_out(row: sqlite3.Row, base_url: str) -> dict:
 def create_link(
     body: CreateLink,  # required (no default): empty / non-object body -> 422 invalid_request (RF2)
     request: Request,
-    user_id: int = Depends(get_current_user),
+    user_id: int = Depends(limit_by_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
     base_url = request.app.state.settings.base_url
@@ -78,7 +78,7 @@ def list_links(
     request: Request,
     limit: int = Query(20, ge=1, le=100),  # bad values -> 422 invalid_param (T31, RF5)
     offset: int = Query(0, ge=0),
-    user_id: int = Depends(get_current_user),
+    user_id: int = Depends(limit_by_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
     base_url = request.app.state.settings.base_url
@@ -94,7 +94,7 @@ def list_links(
 def get_link(
     code: str,
     request: Request,
-    user_id: int = Depends(get_current_user),
+    user_id: int = Depends(limit_by_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
     return to_out(get_owned_link(db, code, user_id), request.app.state.settings.base_url)
@@ -105,7 +105,7 @@ def update_link(
     code: str,
     body: CreateLink,
     request: Request,
-    user_id: int = Depends(get_current_user),
+    user_id: int = Depends(limit_by_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
     base_url = request.app.state.settings.base_url
@@ -119,7 +119,7 @@ def update_link(
 @router.delete("/urls/{code}", status_code=204)  # R7: hard delete; redirect then 404 (T26)
 def delete_link(
     code: str,
-    user_id: int = Depends(get_current_user),
+    user_id: int = Depends(limit_by_user),
     db: sqlite3.Connection = Depends(get_db),
 ):
     get_owned_link(db, code, user_id)  # second delete -> 404 (T41)
@@ -128,8 +128,8 @@ def delete_link(
     return Response(status_code=204)
 
 
-@redirect_router.get("/{code}")  # R4: 302, no login needed
-def redirect(code: str, db: sqlite3.Connection = Depends(get_db)):
+@redirect_router.get("/{code}")  # R4: 302, no login needed; R8: per-IP limit
+def redirect(code: str, db: sqlite3.Connection = Depends(get_db), _: None = Depends(limit_by_ip("redirect", "rate_redirect_per_min"))):
     if not is_valid_code(code):
         raise ApiError(404, "not_found", "short link not found")  # malformed code → 404 before touching the DB
     row = db.execute("SELECT long_url FROM urls WHERE code = ?", (code,)).fetchone()
