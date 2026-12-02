@@ -5,7 +5,7 @@ from collections.abc import Callable
 from fastapi import FastAPI
 
 from app.config import Settings, load_settings
-from app import auth
+from app import auth, links
 from app.db import init_db
 from app.errors import install_error_handlers
 
@@ -18,5 +18,6 @@ def create_app(settings: Settings | None = None, clock: Callable[[], float] = ti
     init_db(settings.db_path)
     install_error_handlers(app)
     app.include_router(auth.router)
-    # Routers (links, redirect) are included here by later tasks.
+    app.include_router(links.router)
+    app.include_router(links.redirect_router)  # must be included last (catch-all /{code})
     return app
