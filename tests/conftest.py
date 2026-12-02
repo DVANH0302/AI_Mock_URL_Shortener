@@ -1,3 +1,4 @@
+"""Shared fixtures: fake clock, temp-DB settings, test client, signup helper."""
 import pytest
 from fastapi.testclient import TestClient
 
@@ -6,6 +7,8 @@ from app.factory import create_app
 
 
 class FakeClock:
+    """Manually advanced clock for deterministic time-based tests."""
+
     def __init__(self, start: float = 1_000_000.0):
         self.now = start
 
@@ -32,6 +35,7 @@ def client(settings, clock):
         yield c
 
 
+# Registers + logs in; returns Authorization header (used from Task 3)
 def signup(client, email="a@x.com", password="password1") -> dict[str, str]:
     client.post("/auth/register", json={"email": email, "password": password})
     r = client.post("/auth/login", json={"email": email, "password": password})

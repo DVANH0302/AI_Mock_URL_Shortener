@@ -1,3 +1,4 @@
+"""create_app: builds the FastAPI app, wires settings, clock, DB and error handlers."""
 import time
 from collections.abc import Callable
 
@@ -12,7 +13,7 @@ def create_app(settings: Settings | None = None, clock: Callable[[], float] = ti
     settings = settings or load_settings()
     app = FastAPI(title="URL Shortener")
     app.state.settings = settings
-    app.state.clock = clock
+    app.state.clock = clock  # injectable so tests can control time (JWT expiry, rate windows)
     init_db(settings.db_path)
     install_error_handlers(app)
     # Routers (auth, links, redirect) are included here by later tasks.
