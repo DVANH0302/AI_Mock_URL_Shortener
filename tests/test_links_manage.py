@@ -97,6 +97,14 @@ def test_update_ok(client, a):
     assert r.json()["long_url"] == "https://new.com"
 
 
+def test_update_same_url_ok(client, a):
+    """Spec §4: updating a link to its own current long_url is allowed (200, unchanged)."""
+    link = create(client, a)
+    r = client.put(f"/urls/{link['code']}", json={"long_url": link["long_url"]}, headers=a)
+    assert r.status_code == 200
+    assert (r.json()["code"], r.json()["long_url"]) == (link["code"], link["long_url"])
+
+
 def test_update_invalid_unchanged(client, a):
     """T36: invalid long_url -> 422 invalid_url, link unchanged."""
     link = create(client, a)
