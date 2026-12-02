@@ -1,7 +1,9 @@
 import pytest
+from fastapi.testclient import TestClient
 
 from app.config import load_settings
 from app.db import connect, init_db
+from app.factory import create_app
 
 
 def test_docs_loads(client):
@@ -39,3 +41,17 @@ def test_init_db_creates_tables(settings):
     finally:
         conn.close()
     assert {"users", "urls"} <= names
+
+
+def test_unhandled_exception_uses_error_format(settings, clock):
+    """Spec §2: an unhandled exception yields 500 internal_error in the error format, no details."""
+    app = create_app(settings, clock=clock)
+
+    @app.get("/boom/x")
+    def boom():
+        raise RuntimeError("secret detail")
+
+    with TestClient(app, raise_server_exceptions=False) as c:
+        r = c.get("/boom/x")
+    assert r.status_code == 500
+    assert r.json() == {"error": {"code": "internal_error", "message": "internal server error"}}

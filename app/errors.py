@@ -1,8 +1,12 @@
 """ApiError and handlers giving every non-2xx the spec §2 error format."""
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
@@ -42,3 +46,9 @@ def install_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             _body(code, str(exc.detail)), status_code=exc.status_code, headers=getattr(exc, "headers", None)
         )
+
+    @app.exception_handler(Exception)
+    async def _unhandled(request: Request, exc: Exception):
+        # spec §2: even unexpected failures use the error format; log details server-side, never in the body
+        logger.exception("unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(_body("internal_error", "internal server error"), status_code=500)
