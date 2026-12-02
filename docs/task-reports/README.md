@@ -11,7 +11,8 @@ One short review report per completed task. Each takes about 2 minutes to scan. 
 | 5. List, view, update, delete own links (R5–R7) | ✅ Approved | `a2dadf5` | 98 passing | [task-5.md](task-5.md) |
 | Fix: login no longer applies password policy (Task 3 follow-up) | ✅ Approved | `829778d` | 99 passing | [fix-login.md](fix-login.md) |
 | 6. Rate limiting (R8) | ✅ Approved | `c3fcf46` | 107 passing | [task-6.md](task-6.md) |
+| 7. README, smoke test, Definition of Done check | ✅ Approved | `74a81f6` | 107 passing | [task-7.md](task-7.md) |
 
-Not yet reported: the later tasks (the README and anything after Task 6).
+Not yet reported: the later tasks (the web UI, Task 8, and anything after it).
 
 Test counts come from each task's implementer report.
