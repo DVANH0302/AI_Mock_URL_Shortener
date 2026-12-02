@@ -12,7 +12,8 @@ One short review report per completed task. Each takes about 2 minutes to scan. 
 | Fix: login no longer applies password policy (Task 3 follow-up) | ✅ Approved | `829778d` | 99 passing | [fix-login.md](fix-login.md) |
 | 6. Rate limiting (R8) | ✅ Approved | `c3fcf46` | 107 passing | [task-6.md](task-6.md) |
 | 7. README, smoke test, Definition of Done check | ✅ Approved | `74a81f6` | 107 passing | [task-7.md](task-7.md) |
+| 8. Simple web UI (extra) | ✅ Approved | `9f3cd1a` | 110 passing | [task-8.md](task-8.md) |
 
-Not yet reported: the later tasks (the web UI, Task 8, and anything after it).
+Not yet reported: anything after Task 8 (the final whole-branch review).
 
 Test counts come from each task's implementer report.
