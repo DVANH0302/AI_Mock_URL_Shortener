@@ -22,10 +22,13 @@ def test_create_requires_token(client):
 
 
 def test_tampered_token(client):
-    """T12: token with a modified last char -> 401."""
+    """T12: token with a modified middle signature char -> 401."""
     h = signup(client)
     tok = h["Authorization"]
-    bad = tok[:-1] + ("A" if tok[-1] != "A" else "B")
+    # flip a middle signature char: the last b64url char has unused bits, so flipping it can be a no-op
+    head, payload, sig = tok.split(".")
+    sig = sig[:10] + ("A" if sig[10] != "A" else "B") + sig[11:]
+    bad = ".".join([head, payload, sig])
     assert create(client, {"Authorization": bad}).status_code == 401
 
 

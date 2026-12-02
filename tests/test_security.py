@@ -39,7 +39,10 @@ def test_expired_token_rejected():
 def test_tampered_token_rejected():
     """R2: a modified signature is rejected with 401."""
     t = create_token(7, S)
-    bad = t[:-1] + ("A" if t[-1] != "A" else "B")
+    # flip a middle signature char: the last b64url char has unused bits, so flipping it can be a no-op
+    head, payload, sig = t.split(".")
+    sig = sig[:10] + ("A" if sig[10] != "A" else "B") + sig[11:]
+    bad = ".".join([head, payload, sig])
     with pytest.raises(ApiError) as e:
         decode_token(bad, S)
     assert e.value.status == 401
