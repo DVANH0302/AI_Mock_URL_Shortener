@@ -107,3 +107,13 @@ def test_register_login_long_unicode_password(client):
     pw = "mậtkhẩu" * 20
     assert _register(client, password=pw).status_code == 201
     assert client.post("/auth/login", json={**CREDS, "password": pw}).status_code == 200
+
+
+def test_login_ignores_current_password_policy(client, monkeypatch):
+    """Password policy applies at register only; tightening it must not lock out existing users."""
+    assert _register(client).status_code == 201
+    monkeypatch.setattr("app.validation.MIN_PASSWORD_LEN", 12)
+    r = _register(client, email="b@x.com")  # 9-char password now too weak
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "weak_password"
+    assert client.post("/auth/login", json=CREDS).status_code == 200

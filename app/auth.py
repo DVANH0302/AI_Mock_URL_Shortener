@@ -45,9 +45,12 @@ def _invalid_credentials() -> ApiError:
 def login(body: Credentials, request: Request, db: sqlite3.Connection = Depends(get_db)):
     try:
         email = normalize_email(body.email)
-        password = check_password(body.password)
     except ApiError:
         raise _invalid_credentials() from None  # login never returns 422
+    # password policy is applied at register only; login just compares the hash
+    password = body.password
+    if not isinstance(password, str) or not password:
+        raise _invalid_credentials()
     row = db.execute("SELECT id, password_hash FROM users WHERE email = ?", (email,)).fetchone()
     if row is None or not verify_password(password, row["password_hash"]):
         raise _invalid_credentials()
