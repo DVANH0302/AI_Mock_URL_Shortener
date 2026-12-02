@@ -4,6 +4,8 @@ A small FastAPI URL shortener prototype with accounts, JWT auth and rate limits.
 
 ## Setup
 
+Requires Python 3.10+.
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1      # PowerShell
@@ -11,10 +13,19 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or skip activation and call `.\.venv\Scripts\python.exe` directly (e.g. `.\.venv\Scripts\python.exe -m uvicorn app.main:app`).
+
 ## Run
 
 ```powershell
-$env:JWT_SECRET = "dev-secret"
+$env:JWT_SECRET = "dev-secret-change-me-32-characters!!"   # 32+ chars avoids a PyJWT key-length warning
+uvicorn app.main:app
+```
+
+Git Bash equivalent:
+
+```bash
+export JWT_SECRET="dev-secret-change-me-32-characters!!"
 uvicorn app.main:app
 ```
 
@@ -40,7 +51,7 @@ It registers a user, creates a link, checks the 302 and its `Location` header (w
 
 ## Web UI
 
-Start the server (see Run), then open `http://localhost:8000/`. The page lets you register, log in, shorten, open, edit and delete links, and shows API errors and rate-limit (429) messages.
+Start the server (see Run), then open `http://localhost:8000/`. The page lets you register, log in, shorten, open, edit and delete links, and shows API errors and rate-limit (429) messages. Open "Demo tips" and press **Demo: hit the rate limit** to fire requests until the per-user 429 appears.
 
 ## Environment variables
 
