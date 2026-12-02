@@ -16,7 +16,9 @@
   <section id="auth-screen">
     <form id="auth-form">
       <label>Email <input id="email" type="email" required autocomplete="username"></label>
-      <label>Password <input id="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <!-- no min-length attr: password policy is checked at register by the API, not at login -->
+      <label>Password <input id="password" type="password" required autocomplete="current-password"></label>
+      <small>Register: at least 8 characters</small>
       <div class="row">
         <button type="submit" id="login-btn">Log in</button>
         <button type="button" id="register-btn" class="secondary">Register</button>

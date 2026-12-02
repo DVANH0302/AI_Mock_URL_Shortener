@@ -20,3 +20,9 @@ def test_redirect_still_works_with_ui(client):
     h = signup(client)
     code = client.post("/urls", json={"long_url": "https://example.com/x"}, headers=h).json()["code"]
     assert client.get(f"/{code}").status_code == 302
+
+
+def test_ui_login_form_has_no_minlength(client):
+    """The shared login/register form must not block short passwords in the browser."""
+    r = client.get("/")
+    assert 'minlength' not in r.text
