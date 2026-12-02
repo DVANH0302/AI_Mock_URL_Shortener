@@ -33,5 +33,9 @@ def test_load_settings_reads_env():
 def test_init_db_creates_tables(settings):
     """init_db creates the users and urls tables."""
     init_db(settings.db_path)
-    names = {r[0] for r in connect(settings.db_path).execute("select name from sqlite_master where type='table'")}
+    conn = connect(settings.db_path)
+    try:
+        names = {r[0] for r in conn.execute("select name from sqlite_master where type='table'")}
+    finally:
+        conn.close()
     assert {"users", "urls"} <= names
