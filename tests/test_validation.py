@@ -53,6 +53,7 @@ def test_validate_long_url_accepts(raw, expected):
     [
         URL_2048 + "a", "", "   ", None, 42, "javascript:alert(1)", "ftp://x.com", "https://",
         "https://exa mple.com", "http://localhost:8000/abc", "http://LOCALHOST:9999/x",
+        "http://localhost./x", "http://localhost%2e/x",
     ],
 )
 def test_validate_long_url_rejects(raw):

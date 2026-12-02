@@ -1,6 +1,6 @@
 """Input validation for email, password and long URLs (spec §4); raises ApiError(422)."""
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from app.errors import ApiError
 
@@ -43,7 +43,8 @@ def validate_long_url(raw: object, base_url: str) -> str:
         raise ApiError(422, "invalid_url", "long_url is not a valid URL") from None
     if parts.scheme.lower() not in ("http", "https") or not host:
         raise ApiError(422, "invalid_url", "long_url must be an http(s) URL with a host")
-    # self-link check: compare hostnames (already lowercased), ignore port
-    if host == urlsplit(base_url).hostname:
+    # self-link check: compare hostnames (already lowercased), ignore port; strip %-escapes and trailing dot
+    # (IP aliases such as 127.0.0.1 are out of scope for the prototype)
+    if unquote(host).rstrip(".") == unquote(urlsplit(base_url).hostname or "").rstrip("."):
         raise ApiError(422, "invalid_url", "long_url must not point to this service")
     return url
