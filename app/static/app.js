@@ -76,8 +76,15 @@ async function shorten(longUrl) {
   $("result").hidden = false;
   $("result-copy").onclick = () => copy(link.short_url);
   $("result-open").onclick = () => openShort(link.short_url);
-  $("long-url").value = "";
   await loadLinks();
+}
+
+// R8 demo: fire requests until the per-user 429 (sequential, max 100), then show its message.
+async function burst() {
+  try {
+    for (let i = 0; i < 100; i++) await api("GET", "/urls?limit=1");
+    showMsg("No 429 after 100 requests", true);
+  } catch (e) { showMsg(e.message); }
 }
 
 // GET /urls?limit=100 (R5): fill the "My links" table.
@@ -177,6 +184,7 @@ function init() {
     showMsg("");
     shorten($("long-url").value).catch(onError);
   });
+  $("burst-btn").addEventListener("click", () => burst());
   render();
   if (sessionStorage.getItem(TOKEN_KEY)) loadLinks().catch(onError);
 }

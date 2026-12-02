@@ -22,6 +22,16 @@ def test_redirect_still_works_with_ui(client):
     assert client.get(f"/{code}").status_code == 302
 
 
+def test_ui_has_rate_limit_demo_button(client):
+    """R8 demo: the page has the burst button inside the demo tips."""
+    assert 'id="burst-btn"' in client.get("/").text
+
+
+def test_ui_js_keeps_long_url_after_shorten(client):
+    """R8 demo: shorten() must not clear the input, or repeated clicks never reach the API."""
+    assert 'long-url").value = ""' not in client.get("/static/app.js").text
+
+
 def test_ui_login_form_has_no_minlength(client):
     """The shared login/register form must not block short passwords in the browser."""
     r = client.get("/")
